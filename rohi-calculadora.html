@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>RoHI - Índice de Cicatrização do Manguito Rotador</title>
+<meta name="description" content="Calculadora RoHI original e m-RoHI para estimativa de risco de falha estrutural após reparo do manguito rotador." />
+<meta name="theme-color" content="#0f636d" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="RoHI" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png" />
+<style>
+  :root {
+    --bg: #f5f7f8;
+    --card: #ffffff;
+    --ink: #24313a;
+    --muted: #6a7b84;
+    --line: #dbe4e8;
+    --soft: #eef5f7;
+    --teal: #12828d;
+    --teal-dark: #0f636d;
+    --blue: #245cff;
+    --blue-soft: #eef3ff;
+    --violet: #6254d8;
+    --violet-soft: #f0efff;
+    --amber: #a56b11;
+    --amber-soft: #fbf1df;
+    --red: #bd3f2f;
+    --red-soft: #f9e6e2;
+    --green: #14734d;
+    --green-soft: #e6f4ee;
+    --shadow: 0 1px 2px rgba(27, 39, 45, .06), 0 8px 26px rgba(27, 39, 45, .06);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at top, rgba(18, 130, 141, .06), transparent 34rem),
+      var(--bg);
+    line-height: 1.45;
+    padding: max(18px, env(safe-area-inset-top)) 16px calc(152px + env(safe-area-inset-bottom));
+  }
+
+  button { color: inherit; font: inherit; }
+
+  .shell { max-width: 680px; margin: 0 auto; }
+
+  .topbar {
+    align-items: flex-start;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .eyebrow {
+    color: var(--teal);
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: .13em;
+    margin: 0 0 6px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(26px, 5vw, 34px);
+    line-height: 1.08;
+    letter-spacing: 0;
+    margin: 0 0 7px;
+  }
+
+  .lead {
+    color: var(--muted);
+    font-size: 15px;
+    margin: 0;
+    max-width: 62ch;
+  }
+
+  .clear {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: var(--teal-dark);
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 750;
+    padding: 8px 0;
+    white-space: nowrap;
+  }
+
+  .card, .score-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .card {
+    margin: 14px 0;
+    padding: 18px;
+  }
+
+  .criterion-head {
+    align-items: baseline;
+    display: flex;
+    gap: 14px;
+    justify-content: space-between;
+    margin-bottom: 2px;
+  }
+
+  .criterion-title {
+    font-size: 18px;
+    font-weight: 850;
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  .criterion-points {
+    color: var(--muted);
+    font-size: 13px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .hint {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 14px;
+  }
+
+  .options {
+    display: grid;
+    gap: 9px;
+  }
+
+  .options.two { grid-template-columns: 1fr 1fr; }
+  .options.three { grid-template-columns: repeat(3, 1fr); }
+
+  .option {
+    align-items: center;
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 10px 14px;
+    text-align: left;
+    transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .option:hover { border-color: #c5d2d8; }
+
+  .option[aria-pressed="true"] {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    box-shadow: 0 0 0 1px rgba(36, 92, 255, .08);
+  }
+
+  .option-label { min-width: 0; }
+
+  .point-set {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: flex-end;
+    min-width: max-content;
+  }
+
+  .pts {
+    align-items: center;
+    background: #f1f4f6;
+    border-radius: 999px;
+    color: var(--muted);
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 850;
+    justify-content: center;
+    min-width: 42px;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+
+  .pts.original { color: var(--teal-dark); background: #e7f3f4; }
+  .pts.modified { color: var(--violet); background: var(--violet-soft); }
+
+  .option[aria-pressed="true"] .pts.original {
+    background: var(--teal-dark);
+    color: #fff;
+  }
+
+  .option[aria-pressed="true"] .pts.modified {
+    background: var(--violet);
+    color: #fff;
+  }
+
+  .score-grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr 1fr;
+    margin: 18px 0 14px;
+  }
+
+  .score-card {
+    min-width: 0;
+    padding: 18px;
+  }
+
+  .score-card.original { border-top: 4px solid var(--teal-dark); }
+  .score-card.modified { border-top: 4px solid var(--violet); }
+
+  .score-head {
+    align-items: flex-start;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .score-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: .12em;
+    margin: 0 0 6px;
+    text-transform: uppercase;
+  }
+
+  .score-title {
+    font-size: 18px;
+    font-weight: 850;
+    margin: 0;
+  }
+
+  .score-value {
+    align-items: baseline;
+    display: flex;
+    gap: 4px;
+    font-size: 52px;
+    font-weight: 900;
+    letter-spacing: 0;
+    line-height: .95;
+  }
+
+  .score-value small {
+    color: var(--muted);
+    font-size: 23px;
+    font-weight: 850;
+  }
+
+  .score-meta {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 10px;
+  }
+
+  .score-meta b {
+    color: var(--ink);
+    display: block;
+    font-size: 16px;
+  }
+
+  .outcome-grid {
+    display: grid;
+    gap: 9px;
+    grid-template-columns: 1fr;
+    margin: 12px 0;
+  }
+
+  .outcome-item {
+    background: #f7fafb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .outcome-item span {
+    color: var(--muted);
+    display: block;
+    font-size: 12px;
+    font-weight: 750;
+    margin-bottom: 2px;
+  }
+
+  .outcome-item b {
+    color: var(--ink);
+    display: block;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .message-title {
+    font-size: 18px;
+    font-weight: 850;
+    margin: 0 0 7px;
+  }
+
+  .message-text {
+    color: var(--ink);
+    font-size: 15px;
+    margin: 0 0 12px;
+  }
+
+  .source-note {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 12px 0 0;
+  }
+
+  .pill {
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 13px;
+    font-weight: 850;
+    padding: 6px 12px;
+    white-space: nowrap;
+  }
+
+  .pill.neutral { background: #e9f0f2; color: #617882; }
+  .pill.low { background: var(--green-soft); color: var(--green); }
+  .pill.mid { background: var(--amber-soft); color: var(--amber); }
+  .pill.high { background: var(--red-soft); color: var(--red); }
+
+  .action-pill {
+    background: var(--red);
+    border-radius: 999px;
+    color: #fff;
+    display: inline-flex;
+    font-size: 14px;
+    font-weight: 850;
+    padding: 7px 12px;
+  }
+
+  .risk-card h2 {
+    font-size: 21px;
+    margin: 0 0 8px;
+  }
+
+  .risk-card > p {
+    color: var(--muted);
+    font-size: 15px;
+    margin: 0 0 16px;
+  }
+
+  .status-box {
+    align-items: center;
+    background: #eaf2f4;
+    border: 1px solid #d5e2e6;
+    border-radius: 10px;
+    color: #344850;
+    display: flex;
+    font-size: 15px;
+    gap: 10px;
+    margin: 8px 0 18px;
+    padding: 12px 14px;
+  }
+
+  .dot {
+    background: #627b84;
+    border-radius: 50%;
+    height: 11px;
+    width: 11px;
+  }
+
+  .section-title {
+    color: var(--teal);
+    font-size: 14px;
+    font-weight: 850;
+    letter-spacing: .12em;
+    margin: 24px 0 10px;
+    text-transform: uppercase;
+  }
+
+  .tech-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .tech-card {
+    appearance: none;
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    display: block;
+    padding: 14px 16px;
+    text-align: left;
+    transition: background .15s ease, border-color .15s ease;
+    width: 100%;
+  }
+
+  .tech-card[aria-pressed="true"] {
+    background: #f8fbfb;
+    border-color: var(--teal);
+  }
+
+  .tech-top {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .tech-name {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .tech-value {
+    color: #536a73;
+    font-size: 16px;
+    font-weight: 850;
+    white-space: nowrap;
+  }
+
+  .bar {
+    background: #eaf1f3;
+    border-radius: 999px;
+    height: 10px;
+    overflow: hidden;
+  }
+
+  .bar span {
+    background: var(--teal-dark);
+    border-radius: inherit;
+    display: block;
+    height: 100%;
+    width: 0%;
+  }
+
+  .tech-card.toe .bar span,
+  .tech-card.patch .bar span {
+    background: repeating-linear-gradient(135deg, #9b7a35 0, #9b7a35 6px, #b69142 6px, #b69142 12px);
+  }
+
+  .clinical-copy {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 14px 0 0;
+  }
+
+  .clinical-box {
+    background: #e8f0f2;
+    border-radius: 10px;
+    color: #597079;
+    font-size: 14px;
+    margin-top: 16px;
+    padding: 14px;
+  }
+
+  .clinical-copy b,
+  .clinical-box b { color: var(--ink); }
+
+  .bottom {
+    background: rgba(255, 255, 255, .95);
+    backdrop-filter: blur(14px) saturate(180%);
+    border-top: 1px solid var(--line);
+    bottom: 0;
+    left: 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    position: fixed;
+    right: 0;
+    z-index: 5;
+  }
+
+  .bottom-inner {
+    margin: 0 auto;
+    max-width: 680px;
+  }
+
+  .bottom-scores {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 10px;
+  }
+
+  .mini-score {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .mini-label {
+    color: var(--muted);
+    display: block;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .mini-value {
+    align-items: baseline;
+    display: flex;
+    font-size: 23px;
+    font-weight: 900;
+    gap: 3px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .mini-value small {
+    color: var(--muted);
+    font-size: 16px;
+    font-weight: 850;
+  }
+
+  .progress {
+    background: #e8f0f2;
+    border-radius: 999px;
+    height: 7px;
+    overflow: hidden;
+  }
+
+  .progress span {
+    background: linear-gradient(90deg, var(--teal-dark), var(--violet));
+    border-radius: inherit;
+    display: block;
+    height: 100%;
+    width: 0%;
+  }
+
+  .answered {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 7px;
+  }
+
+  @media (max-width: 640px) {
+    body { padding-left: 14px; padding-right: 14px; }
+
+    .topbar,
+    .criterion-head,
+    .tech-top {
+      align-items: flex-start;
+    }
+
+    .topbar {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clear {
+      align-self: flex-end;
+      margin-top: -8px;
+    }
+
+    .score-grid,
+    .options.three {
+      grid-template-columns: 1fr;
+    }
+
+    .options.two { grid-template-columns: 1fr 1fr; }
+    .score-value { font-size: 48px; }
+  }
+
+  @media (max-width: 420px) {
+    .options.two { grid-template-columns: 1fr; }
+    .option { align-items: flex-start; }
+    .point-set { min-width: 0; }
+    .mini-score { align-items: flex-start; flex-direction: column; gap: 4px; }
+    .mini-label { font-size: 10px; }
+    .mini-value { font-size: 20px; }
+    .pill { font-size: 12px; padding: 5px 9px; }
+  }
+</style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topbar">
+      <div>
+        <p class="eyebrow">Ombro · Manguito Rotador</p>
+        <h1>RoHI original + m-RoHI</h1>
+        <p class="lead">Preencha uma vez os fatores clínicos e anatômicos para calcular os dois índices de risco de falha estrutural após reparo do manguito.</p>
+      </div>
+      <button class="clear" type="button" id="clearBtn">Limpar respostas</button>
+    </div>
+
+    <section id="criteria"></section>
+
+    <section class="score-grid" aria-live="polite">
+      <article class="score-card original">
+        <div class="score-head">
+          <div>
+            <p class="score-label">Índice original</p>
+            <h2 class="score-title">RoHI</h2>
+          </div>
+          <span class="pill neutral" id="rohiPill">Incompleto</span>
+        </div>
+        <div class="score-value"><span id="rohiScore">0</span><small>/ 15</small></div>
+        <p class="score-meta">interpretação original <b id="rohiBand">preencha os 6 fatores do RoHI</b></p>
+        <div class="outcome-grid">
+          <div class="outcome-item">
+            <span>Cicatrização observada</span>
+            <b id="rohiHealing">preencha o RoHI</b>
+          </div>
+          <div class="outcome-item">
+            <span>Recomendação</span>
+            <b id="rohiRecommendation">aguardando classificação</b>
+          </div>
+        </div>
+        <div class="message-title" id="rohiTitle">RoHI incompleto</div>
+        <p class="message-text" id="rohiText">Idade, retração, extensão AP, infiltração do infraespinal, BMD e trabalho compõem o escore original.</p>
+        <span class="action-pill">Ponto crítico original: RoHI ≥ 5</span>
+        <p class="source-note">RoHI original: Kwon et al., AJSM 2019. Percentuais são observados por faixa na coorte, não probabilidade individual.</p>
+      </article>
+
+      <article class="score-card modified">
+        <div class="score-head">
+          <div>
+            <p class="score-label">Índice modificado</p>
+            <h2 class="score-title">m-RoHI</h2>
+          </div>
+          <span class="pill neutral" id="mrohiPill">Incompleto</span>
+        </div>
+        <div class="score-value"><span id="mrohiScore">0</span><small>/ 11</small></div>
+        <p class="score-meta">risco de falha <b id="mrohiBand">preencha os 4 fatores do m-RoHI</b></p>
+        <div class="outcome-grid">
+          <div class="outcome-item">
+            <span>Cicatrização observada</span>
+            <b id="mrohiHealing">preencha o m-RoHI</b>
+          </div>
+          <div class="outcome-item">
+            <span>Recomendação</span>
+            <b id="mrohiRecommendation">aguardando classificação</b>
+          </div>
+        </div>
+        <div class="message-title" id="mrohiTitle">m-RoHI incompleto</div>
+        <p class="message-text" id="mrohiText">IMC, atividade de trabalho, extensão AP e retração compõem o escore modificado.</p>
+        <span class="action-pill">Ponto de corte: m-RoHI ≥ 5</span>
+        <p class="source-note">m-RoHI: Manop et al., OJSM 2023. Total 11 pontos; corte 5 no estudo tailandês.</p>
+      </article>
+    </section>
+
+    <section class="card risk-card">
+      <h2>Risco de re-rotura por técnica</h2>
+      <p>Estratificado automaticamente pela retração e extensão AP que você preencheu acima. São duas decisões independentes: construto de fixação e augmentation biológica. Toque para destacar.</p>
+
+      <div class="status-box" id="riskStatus">
+        <span class="dot"></span>
+        <span>Responda retração e dimensão AP para estratificar</span>
+      </div>
+
+      <p class="section-title">1 · Construto de reparo</p>
+      <div class="tech-list" id="repairList"></div>
+      <p class="clinical-copy">Em roturas <b>&lt;3 cm</b> os construtos praticamente não diferem. A partir de <b>3 cm</b> a dupla fileira / TOE tende a superar a fileira simples em séries e revisões selecionadas. Em retração <b>&gt;5 cm</b>, o app estratifica como lesão extensa/maciça para pesar mais a análise de técnica e augmentation.</p>
+
+      <p class="section-title">2 · Augmentation biológica</p>
+      <div class="tech-list" id="augmentList"></div>
+      <p class="clinical-copy"><b>Aloenxerto dérmico:</b> evidência mais forte em roturas grandes-massivas selecionadas. <b>Patch bioindutivo:</b> promissor, mas ainda menos estabelecido para substituir reparo convencional.</p>
+
+      <div class="clinical-box">
+        <b>Leitura clínica:</b> use os índices como apoio de decisão. O RoHI original resume risco biológico/estrutural amplo; o m-RoHI foca fatores que permaneceram preditores independentes no estudo tailandês.
+      </div>
+    </section>
+  </main>
+
+  <aside class="bottom" aria-live="polite">
+    <div class="bottom-inner">
+      <div class="bottom-scores">
+        <div class="mini-score">
+          <div>
+            <span class="mini-label">RoHI original</span>
+            <div class="mini-value"><span id="rohiMini">0</span><small>/15</small></div>
+          </div>
+          <span class="pill neutral" id="rohiMiniPill">Incompleto</span>
+        </div>
+        <div class="mini-score">
+          <div>
+            <span class="mini-label">m-RoHI</span>
+            <div class="mini-value"><span id="mrohiMini">0</span><small>/11</small></div>
+          </div>
+          <span class="pill neutral" id="mrohiMiniPill">Incompleto</span>
+        </div>
+      </div>
+      <div class="progress"><span id="progressBar"></span></div>
+      <div class="answered" id="answeredText">0 de 7 entradas respondidas</div>
+    </div>
+  </aside>
+
+<script>
+const indices = {
+  rohi: {
+    max: 15,
+    required: ["idade", "retracao", "ap", "infra", "bmd", "work"]
+  },
+  mrohi: {
+    max: 11,
+    required: ["bmi", "work", "ap", "retracao"]
+  }
+};
+
+const criteria = [
+  {
+    id: "retracao",
+    title: "Retração do tendão (médio-lateral)",
+    hint: "Medida na RM pré-operatória.",
+    options: [
+      { label: "< 1 cm", rohi: 0, mrohi: 0, stage: "low" },
+      { label: "1 a < 2 cm", rohi: 1, mrohi: 2, stage: "low" },
+      { label: "2 a < 3 cm", rohi: 2, mrohi: 3, stage: "mid" },
+      { label: "3 a 5 cm", rohi: 4, mrohi: 3, stage: "high" },
+      { label: "> 5 cm", rohi: 4, mrohi: 3, stage: "massive" }
+    ]
+  },
+  {
+    id: "ap",
+    title: "Extensão ântero-posterior da rotura",
+    hint: "Maior dimensão AP da rotura.",
+    cols: 3,
+    options: [
+      { label: "< 2,5 cm", rohi: 0, mrohi: 0, apLarge: false },
+      { label: "2,5 cm", rohi: 0, mrohi: 3, apLarge: true },
+      { label: "> 2,5 cm", rohi: 2, mrohi: 3, apLarge: true }
+    ]
+  },
+  {
+    id: "work",
+    title: "Atividade de trabalho",
+    hint: "Carga funcional do ombro no trabalho.",
+    cols: 2,
+    options: [
+      { label: "Baixa ou média", rohi: 0, mrohi: 0 },
+      { label: "Alta demanda", rohi: 2, mrohi: 3 }
+    ]
+  },
+  {
+    id: "bmi",
+    title: "IMC",
+    hint: "Usado apenas no m-RoHI.",
+    cols: 2,
+    options: [
+      { label: "< 23", mrohi: 0 },
+      { label: "≥ 23", mrohi: 2 }
+    ]
+  },
+  {
+    id: "idade",
+    title: "Idade",
+    hint: "Usada apenas no RoHI original.",
+    cols: 2,
+    options: [
+      { label: "≤ 70 anos", rohi: 0 },
+      { label: "> 70 anos", rohi: 2 }
+    ]
+  },
+  {
+    id: "infra",
+    title: "Infiltração gordurosa do infraespinal",
+    hint: "Classificação de Goutallier.",
+    cols: 2,
+    options: [
+      { label: "Grau 0-1", rohi: 0 },
+      { label: "Grau ≥ 2", rohi: 3 }
+    ]
+  },
+  {
+    id: "bmd",
+    title: "Densidade mineral óssea",
+    hint: "Use DEXA ou diagnóstico clínico quando disponível.",
+    cols: 2,
+    options: [
+      { label: "T-score > -2,5", rohi: 0 },
+      { label: "T-score ≤ -2,5", rohi: 2 }
+    ]
+  }
+];
+
+const rohiBands = [
+  {
+    min: 0,
+    max: 4,
+    cls: "low",
+    label: "Baixo risco",
+    band: "≤4 pontos",
+    title: "Baixo risco no RoHI original",
+    healing: "≈94% na faixa 0-4",
+    recommendation: "Reparo padrão; augmentation não rotineira, salvo achados intraoperatórios.",
+    text: "Escore abaixo do ponto crítico original de 5 pontos. Interprete junto com qualidade tecidual, técnica e preferências do paciente."
+  },
+  {
+    min: 5,
+    max: 6,
+    cls: "mid",
+    label: "Risco aumentado",
+    band: "5-6 pontos",
+    title: "Risco aumentado no RoHI original",
+    healing: "≈68% na faixa 5-6",
+    recommendation: "Otimizar fatores modificáveis; preferir reparo robusto e discutir prognóstico.",
+    text: "Escore acima do ponto crítico original. Otimize fatores modificáveis e discuta prognóstico com o paciente."
+  },
+  {
+    min: 7,
+    max: 9,
+    cls: "high",
+    label: "Alto risco",
+    band: "7-9 pontos",
+    title: "Alto risco no RoHI original",
+    healing: "≈38% na faixa 7-9",
+    recommendation: "Planejar dupla fileira/TOE quando reparável; considerar augmentation conforme tecido e biologia.",
+    text: "Escore elevado no RoHI original. Considere estratégia de reparo mais robusta e alinhamento cuidadoso de expectativa."
+  },
+  {
+    min: 10,
+    max: 15,
+    cls: "high",
+    label: "Risco muito alto",
+    band: "≥10 pontos",
+    title: "Risco muito alto no RoHI original",
+    healing: "≈14% na faixa ≥10",
+    recommendation: "Discutir alto risco de falha; considerar augmentation/alternativas e alinhar expectativa.",
+    text: "Escore ≥10 no estudo original apresentou valor preditivo positivo alto para falha de cicatrização. Considere estratégia de reparo mais robusta e alinhamento cuidadoso de expectativa."
+  }
+];
+
+const repairOptions = [
+  { id: "single", name: "Fileira simples", value: { low: "10-15%", mid: "14,5%", high: "25-35%", massive: "35-50%" }, width: { low: 32, mid: 42, high: 74, massive: 88 } },
+  { id: "double", name: "Dupla fileira (com nós)", value: { low: "8-13%", mid: "12,7%", high: "18-26%", massive: "25-35%" }, width: { low: 28, mid: 38, high: 56, massive: 72 } },
+  { id: "toe", name: "Ponte de sutura / TOE - knotless ou com nós (SpeedBridge)", value: { low: "12-14%", mid: "13-24%", high: "16-28%", massive: "20-32%" }, width: { low: 34, mid: 64, high: 68, massive: 62 }, cls: "toe" },
+  { id: "trans", name: "Transósseo verdadeiro (anchorless, túneis ósseos)", value: { low: "similar", mid: "similar", high: "similar", massive: "individualizar" }, width: { low: 25, mid: 36, high: 48, massive: 50 } }
+];
+
+const augmentOptions = [
+  { id: "none", name: "Sem augmentation", value: { low: "-", mid: "-", high: "-", massive: "sem reforço" }, width: { low: 0, mid: 0, high: 0, massive: 20 } },
+  { id: "dermal", name: "Matriz dérmica acelular - aloenxerto (patch)", value: { low: "-", mid: "benefício seletivo", high: "queda relevante", massive: "considerar" }, width: { low: 0, mid: 42, high: 58, massive: 76 }, cls: "patch" },
+  { id: "regeneten", name: "Patch bioindutivo de colágeno (REGENETEN)", value: { low: "-", mid: "promissor", high: "promissor", massive: "seletivo" }, width: { low: 0, mid: 34, high: 46, massive: 58 }, cls: "patch" }
+];
+
+const state = {};
+const criteriaEl = document.getElementById("criteria");
+const repairList = document.getElementById("repairList");
+const augmentList = document.getElementById("augmentList");
+
+function signed(value) {
+  return value > 0 ? "+" + value : String(value);
+}
+
+function optionBadges(option) {
+  const badges = [];
+  if (typeof option.rohi === "number") {
+    badges.push(`<span class="pts original">RoHI ${signed(option.rohi)}</span>`);
+  }
+  if (typeof option.mrohi === "number") {
+    badges.push(`<span class="pts modified">m ${signed(option.mrohi)}</span>`);
+  }
+  return badges.join("");
+}
+
+function criterionMax(item, key) {
+  const values = item.options
+    .map(option => option[key])
+    .filter(value => typeof value === "number");
+  return values.length ? Math.max(...values) : null;
+}
+
+function criterionPointLabel(item) {
+  const rohiMax = criterionMax(item, "rohi");
+  const mrohiMax = criterionMax(item, "mrohi");
+  const parts = [];
+  if (rohiMax !== null) parts.push(`RoHI até ${rohiMax}`);
+  if (mrohiMax !== null) parts.push(`m-RoHI até ${mrohiMax}`);
+  return parts.join(" · ");
+}
+
+function renderCriteria() {
+  criteriaEl.innerHTML = criteria.map(item => {
+    const cols = item.cols === 2 ? " two" : item.cols === 3 ? " three" : "";
+    const options = item.options.map((option, index) => `
+      <button class="option" type="button" data-criterion="${item.id}" data-option="${index}" aria-pressed="false">
+        <span class="option-label">${option.label}</span>
+        <span class="point-set">${optionBadges(option)}</span>
+      </button>
+    `).join("");
+
+    return `
+      <section class="card">
+        <div class="criterion-head">
+          <h2 class="criterion-title">${item.title}</h2>
+          <span class="criterion-points">${criterionPointLabel(item)}</span>
+        </div>
+        <p class="hint">${item.hint || ""}</p>
+        <div class="options${cols}">${options}</div>
+      </section>
+    `;
+  }).join("");
+
+  criteriaEl.querySelectorAll(".option").forEach(button => {
+    button.addEventListener("click", () => {
+      const criterion = criteria.find(item => item.id === button.dataset.criterion);
+      const option = criterion.options[Number(button.dataset.option)];
+      state[criterion.id] = option;
+
+      criteriaEl
+        .querySelectorAll(`[data-criterion="${criterion.id}"]`)
+        .forEach(item => item.setAttribute("aria-pressed", "false"));
+
+      button.setAttribute("aria-pressed", "true");
+      update();
+    });
+  });
+}
+
+function renderTechList(root, options) {
+  root.innerHTML = options.map(option => `
+    <button type="button" class="tech-card ${option.cls || ""}" data-tech="${option.id}" aria-pressed="false">
+      <div class="tech-top">
+        <span class="tech-name">${option.name}</span>
+        <span class="tech-value" data-tech-value="${option.id}">-</span>
+      </div>
+      <div class="bar"><span data-tech-bar="${option.id}"></span></div>
+    </button>
+  `).join("");
+
+  root.querySelectorAll(".tech-card").forEach(card => {
+    card.addEventListener("click", () => {
+      root.querySelectorAll(".tech-card").forEach(item => item.setAttribute("aria-pressed", "false"));
+      card.setAttribute("aria-pressed", "true");
+    });
+  });
+}
+
+function indexState(key) {
+  const required = indices[key].required;
+  const answered = required.filter(id => state[id]).length;
+  const complete = answered === required.length;
+  const score = required.reduce((sum, id) => {
+    const option = state[id];
+    return sum + (option && typeof option[key] === "number" ? option[key] : 0);
+  }, 0);
+  return { required, answered, complete, score };
+}
+
+function rohiBand(score) {
+  return rohiBands.find(band => score >= band.min && score <= band.max) || rohiBands[0];
+}
+
+function mrohiBand(score) {
+  if (score >= 7) {
+    return {
+      cls: "high",
+      label: "Muito alto risco",
+      band: "≥7 pontos",
+      title: "m-RoHI muito elevado",
+      healing: "0% observado na coorte ≥7",
+      recommendation: "Tratar como risco muito alto; considerar reforço biológico/estratégia alternativa. Amostra pequena.",
+      text: "Na coorte de validação, os pacientes com m-RoHI ≥7 tiveram falha em todos os casos observados, mas o grupo era pequeno."
+    };
+  }
+  if (score >= 5) {
+    return {
+      cls: "high",
+      label: "Alto risco",
+      band: "5-6 pontos",
+      title: "m-RoHI positivo para maior risco",
+      healing: "≈62% na faixa 5-6",
+      recommendation: "Risco acima do corte; otimizar técnica/fatores e considerar augmentation seletiva.",
+      text: "No estudo de validação tailandês, o ponto de corte 5 apresentou melhor equilíbrio entre sensibilidade e especificidade."
+    };
+  }
+  return {
+    cls: "low",
+    label: "Baixo risco",
+    band: "abaixo do corte < 5",
+    title: "m-RoHI abaixo do ponto de corte",
+    healing: "≈92% abaixo de 5",
+    recommendation: "Risco menor pelo m-RoHI; técnica conforme padrão da lesão e achados intraoperatórios.",
+    text: "Escore abaixo do corte proposto para maior risco de falha no estudo do m-RoHI."
+  };
+}
+
+function riskStage() {
+  if (!state.retracao || !state.ap) return null;
+  if (state.retracao.stage === "massive") return "massive";
+  if (state.retracao.stage === "high") return "high";
+  if (state.retracao.stage === "mid" || state.ap.apLarge) return "mid";
+  return "low";
+}
+
+function setTechValues(options, stage) {
+  options.forEach(option => {
+    const valueEl = document.querySelector(`[data-tech-value="${option.id}"]`);
+    const barEl = document.querySelector(`[data-tech-bar="${option.id}"]`);
+    const value = stage ? option.value[stage] : "-";
+    const width = stage ? option.width[stage] : 0;
+    valueEl.textContent = value;
+    barEl.style.width = width + "%";
+  });
+}
+
+function applyPill(el, complete, band) {
+  el.textContent = complete ? band.label : "Incompleto";
+  el.className = "pill " + (complete ? band.cls : "neutral");
+}
+
+function updateRohi() {
+  const result = indexState("rohi");
+  const band = rohiBand(result.score);
+  document.getElementById("rohiScore").textContent = result.score;
+  document.getElementById("rohiMini").textContent = result.score;
+  applyPill(document.getElementById("rohiPill"), result.complete, band);
+  applyPill(document.getElementById("rohiMiniPill"), result.complete, band);
+  document.getElementById("rohiBand").textContent = result.complete ? band.band : `${result.answered} de ${result.required.length} fatores preenchidos`;
+  document.getElementById("rohiHealing").textContent = result.complete ? band.healing : "preencha o RoHI";
+  document.getElementById("rohiRecommendation").textContent = result.complete ? band.recommendation : "aguardando classificação";
+  document.getElementById("rohiTitle").textContent = result.complete ? `${band.title} (escore ${result.score})` : "RoHI incompleto";
+  document.getElementById("rohiText").textContent = result.complete
+    ? band.text
+    : "Preencha idade, retração, extensão AP, infiltração do infraespinal, BMD e atividade de trabalho para fechar o RoHI original.";
+}
+
+function updateMrohi() {
+  const result = indexState("mrohi");
+  const band = mrohiBand(result.score);
+  document.getElementById("mrohiScore").textContent = result.score;
+  document.getElementById("mrohiMini").textContent = result.score;
+  applyPill(document.getElementById("mrohiPill"), result.complete, band);
+  applyPill(document.getElementById("mrohiMiniPill"), result.complete, band);
+  document.getElementById("mrohiBand").textContent = result.complete ? band.band : `${result.answered} de ${result.required.length} fatores preenchidos`;
+  document.getElementById("mrohiHealing").textContent = result.complete ? band.healing : "preencha o m-RoHI";
+  document.getElementById("mrohiRecommendation").textContent = result.complete ? band.recommendation : "aguardando classificação";
+  document.getElementById("mrohiTitle").textContent = result.complete ? `${band.title} (escore ${result.score})` : "m-RoHI incompleto";
+  document.getElementById("mrohiText").textContent = result.complete
+    ? band.text
+    : "Preencha IMC, trabalho, extensão AP e retração para fechar o m-RoHI.";
+}
+
+function updateRiskTechniques() {
+  const stage = riskStage();
+  const riskStatus = document.getElementById("riskStatus");
+  if (stage) {
+    const stageLabel =
+      stage === "low" ? "baixo" :
+      stage === "mid" ? "intermediário" :
+      stage === "massive" ? "extensa/maciça" :
+      "alto";
+    riskStatus.innerHTML = `<span class="dot"></span><span>Estrato ${stageLabel} pela retração e dimensão AP</span>`;
+  } else {
+    riskStatus.innerHTML = `<span class="dot"></span><span>Responda retração e dimensão AP para estratificar</span>`;
+  }
+  setTechValues(repairOptions, stage);
+  setTechValues(augmentOptions, stage);
+}
+
+function updateProgress() {
+  const answered = Object.keys(state).length;
+  document.getElementById("progressBar").style.width = (answered / criteria.length * 100) + "%";
+  document.getElementById("answeredText").textContent = `${answered} de ${criteria.length} entradas respondidas`;
+}
+
+function update() {
+  updateRohi();
+  updateMrohi();
+  updateRiskTechniques();
+  updateProgress();
+}
+
+function clearAnswers() {
+  Object.keys(state).forEach(key => delete state[key]);
+  document.querySelectorAll("[aria-pressed='true']").forEach(el => el.setAttribute("aria-pressed", "false"));
+  update();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+renderCriteria();
+renderTechList(repairList, repairOptions);
+renderTechList(augmentList, augmentOptions);
+document.getElementById("clearBtn").addEventListener("click", clearAnswers);
+update();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
